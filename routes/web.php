@@ -1,14 +1,27 @@
 <?php
 
+use App\Http\Controllers\AircraftController;
+use App\Http\Controllers\AirlineController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GateController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RunwayController;
+use App\Http\Controllers\TrashController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
 | لا يوجد أي مسار للتسجيل الذاتي (Register) عن قصد – الحسابات يُنشئها مدير النظام فقط (FR-01, FR-04).
 */
+
+    $masterData = [
+        'airlines' => AirlineController::class,
+        'aircraft' => AircraftController::class,
+        'gates'    => GateController::class,
+        'runways'  => RunwayController::class,
+    ];
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -34,5 +47,36 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::put('/{user}', [UserController::class, 'update'])->name('update');
         Route::patch('/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('toggle-active');
         Route::patch('/{user}/role', [UserController::class, 'changeRole'])->name('change-role');
+    });
+
+    // البيانات الأساسية (FR-07 .. FR-10)
+    $masterData = [
+        'airlines' => AirlineController::class,
+        'aircraft' => AircraftController::class,
+        'gates'    => GateController::class,
+        'runways'  => RunwayController::class,
+    ];
+
+    foreach ($masterData as $type => $controller) {
+        Route::middleware('role:admin,coordinator')->group(function () use ($type, $controller) {
+            Route::get("/$type", [$controller, 'index'])->name("$type.index");
+            Route::get("/$type/{id}", [$controller, 'show'])->whereNumber('id')->name("$type.show");
+        });
+
+        Route::middleware('role:admin')->group(function () use ($type, $controller) {
+            Route::get("/$type/create", [$controller, 'create'])->name("$type.create");
+            Route::post("/$type", [$controller, 'store'])->name("$type.store");
+            Route::get("/$type/{id}/edit", [$controller, 'edit'])->whereNumber('id')->name("$type.edit");
+            Route::put("/$type/{id}", [$controller, 'update'])->whereNumber('id')->name("$type.update");
+            Route::delete("/$type/{id}", [$controller, 'destroy'])->whereNumber('id')->name("$type.destroy");
+        });
+    }
+
+    // المحذوفات وسجل التدقيق: مدير النظام فقط (FR-11, FR-12)
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
+        Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])
+            ->whereIn('type', array_keys($masterData))->whereNumber('id')->name('trash.restore');
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 });

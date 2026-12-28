@@ -10,12 +10,22 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 <nav class="bg-slate-900 text-white">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <div class="flex items-center gap-6">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div class="flex flex-wrap items-center gap-4">
             <a href="{{ route('dashboard') }}" class="text-lg font-bold">AORMS</a>
             <a href="{{ route('dashboard') }}" class="text-sm hover:text-sky-300">لوحة التحكم</a>
             @if (auth()->user()->isAdmin())
                 <a href="{{ route('users.index') }}" class="text-sm hover:text-sky-300">المستخدمون</a>
+            @endif
+            @if (auth()->user()->hasRole('admin', 'coordinator'))
+                <a href="{{ route('airlines.index') }}" class="text-sm hover:text-sky-300">شركات الطيران</a>
+                <a href="{{ route('aircraft.index') }}" class="text-sm hover:text-sky-300">الطائرات</a>
+                <a href="{{ route('gates.index') }}" class="text-sm hover:text-sky-300">البوابات</a>
+                <a href="{{ route('runways.index') }}" class="text-sm hover:text-sky-300">المدرجات</a>
+            @endif
+            @if (auth()->user()->isAdmin())
+                <a href="{{ route('trash.index') }}" class="text-sm hover:text-sky-300">المحذوفات</a>
+                <a href="{{ route('audit-logs.index') }}" class="text-sm hover:text-sky-300">سجل التدقيق</a>
             @endif
         </div>
         <div class="flex items-center gap-4 text-sm">
