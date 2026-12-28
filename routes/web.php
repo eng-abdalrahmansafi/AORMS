@@ -73,7 +73,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     }
 
     // المحذوفات وسجل التدقيق: مدير النظام فقط (FR-11, FR-12)
-    Route::middleware('role:admin')->group(function () {
+    Route::middleware('role:admin')->group(function () use ($masterData) {
         Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
         Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])
             ->whereIn('type', array_keys($masterData))->whereNumber('id')->name('trash.restore');
