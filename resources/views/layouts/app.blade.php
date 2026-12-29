@@ -6,50 +6,48 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="light">
     <title>@yield('title', 'AORMS') – نظام إدارة موارد المطار</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
-<nav class="bg-slate-900 text-white">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div class="flex flex-wrap items-center gap-4">
-            <a href="{{ route('dashboard') }}" class="text-lg font-bold">AORMS</a>
-            <a href="{{ route('dashboard') }}" class="text-sm hover:text-sky-300">لوحة التحكم</a>
-            @if (auth()->user()->isAdmin())
-                <a href="{{ route('users.index') }}" class="text-sm hover:text-sky-300">المستخدمون</a>
-            @endif
-            @if (auth()->user()->hasRole('admin', 'coordinator'))
-                <a href="{{ route('airlines.index') }}" class="text-sm hover:text-sky-300">شركات الطيران</a>
-                <a href="{{ route('aircraft.index') }}" class="text-sm hover:text-sky-300">الطائرات</a>
-                <a href="{{ route('gates.index') }}" class="text-sm hover:text-sky-300">البوابات</a>
-                <a href="{{ route('runways.index') }}" class="text-sm hover:text-sky-300">المدرجات</a>
-            @endif
-            @if (auth()->user()->isAdmin())
-                <a href="{{ route('trash.index') }}" class="text-sm hover:text-sky-300">المحذوفات</a>
-                <a href="{{ route('audit-logs.index') }}" class="text-sm hover:text-sky-300">سجل التدقيق</a>
-            @endif
-        </div>
-        <div class="flex items-center gap-4 text-sm">
-            <a href="{{ route('profile.edit') }}" class="hover:text-sky-300">
-                {{ auth()->user()->name }}
-                <span class="ms-1 rounded bg-slate-700 px-2 py-0.5 text-xs">{{ auth()->user()->role->display_name }}</span>
-            </a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="rounded bg-rose-600 px-3 py-1 hover:bg-rose-500">تسجيل الخروج</button>
-            </form>
-        </div>
+<body class="antialiased md:flex md:min-h-screen">
+@php
+    $user = auth()->user();
+    $links = [['dashboard', 'dashboard', 'لوحة التحكم']];
+    if ($user->isAdmin()) $links[] = ['users.index', 'users.*', 'المستخدمون'];
+    if ($user->hasRole('admin', 'coordinator')) array_push($links,
+        ['airlines.index', 'airlines.*', 'شركات الطيران'], ['aircraft.index', 'aircraft.*', 'الطائرات'],
+        ['gates.index', 'gates.*', 'البوابات'], ['runways.index', 'runways.*', 'المدرجات']);
+    if ($user->isAdmin()) array_push($links,
+        ['trash.index', 'trash.*', 'المحذوفات'], ['audit-logs.index', 'audit-logs.*', 'سجل التدقيق']);
+@endphp
+<aside class="flex shrink-0 flex-col gap-4 border-e border-slate-200 bg-white p-4 md:w-56">
+    <a href="{{ route('dashboard') }}" class="px-3 text-xl font-bold text-teal-800">AORMS</a>
+    <nav class="flex flex-wrap gap-1 md:flex-col">
+        @foreach ($links as [$route, $pattern, $label])
+            <a href="{{ route($route) }}" class="nav-link {{ request()->routeIs($pattern) ? 'active' : '' }}">{{ $label }}</a>
+        @endforeach
+    </nav>
+    <div class="border-t border-slate-200 pt-3 text-sm md:mt-auto">
+        <a href="{{ route('profile.edit') }}" class="nav-link">
+            {{ $user->name }}<span class="block text-xs text-slate-600">{{ $user->role->display_name }}</span>
+        </a>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="act act-danger">تسجيل الخروج</button>
+        </form>
     </div>
-</nav>
+</aside>
 
-<main class="mx-auto max-w-6xl px-4 py-6">
-    @if (session('status'))
-        <div class="mb-4 rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-emerald-800">{{ session('status') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="mb-4 rounded border border-rose-300 bg-rose-50 px-4 py-3 text-rose-800">{{ session('error') }}</div>
-    @endif
-
-    @yield('content')
+<main class="min-w-0 flex-1 px-5 py-6 md:px-9">
+    <div class="mx-auto max-w-5xl">
+        @if (session('status'))
+            <div class="mb-4 rounded border border-emerald-400 bg-emerald-50 px-4 py-3 text-emerald-900">{{ session('status') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="mb-4 rounded border border-rose-400 bg-rose-50 px-4 py-3 text-rose-900">{{ session('error') }}</div>
+        @endif
+        @yield('content')
+    </div>
 </main>
 </body>
 </html>
